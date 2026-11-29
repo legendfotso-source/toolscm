@@ -193,11 +193,15 @@ export function AccountMenu({ variant = "desktop" }: { variant?: "desktop" | "mo
  * image config, where a change on their side becomes a broken build on ours.
  */
 function Avatar({ user, size }: { user: { avatarUrl: string | null; email: string; name: string | null }; size: number }) {
-  if (user.avatarUrl) {
+  // Google's picture sometimes refuses to load (expired link, blocked host):
+  // then the initial is shown instead of a broken-image icon.
+  const [failed, setFailed] = useState(false);
+  if (user.avatarUrl && !failed) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={user.avatarUrl}
+        onError={() => setFailed(true)}
         alt=""
         width={size}
         height={size}

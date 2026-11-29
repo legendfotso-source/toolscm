@@ -15,11 +15,11 @@ export function PageHead({
   number?: string;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-violet-light to-white">
+    <section className="relative overflow-hidden border-b border-line bg-[radial-gradient(120%_90%_at_15%_0%,rgba(124,58,237,.32),transparent_60%)]">
       {number ? (
         <p
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[0.18em] right-2 select-none text-[34vw] font-black leading-none tracking-[-0.07em] text-violet-deep/[0.06] sm:text-[20vw]"
+          className="pointer-events-none absolute -bottom-[0.18em] right-2 select-none text-[34vw] font-black leading-none tracking-[-0.07em] text-violet-mid/[0.08] sm:text-[20vw]"
         >
           {number}
         </p>
@@ -43,7 +43,7 @@ export function NextStep({ title, href, label }: { title: string; href: string; 
         <p className="max-w-xl text-[clamp(1.6rem,3vw,2.3rem)] font-extrabold leading-tight tracking-[-0.03em]">{title}</p>
         <Link
           href={href}
-          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-7 font-bold text-violet-deep transition hover:bg-violet-light"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-[#ffffff] px-7 font-bold text-[#6d28d9] transition hover:bg-[#ede9fe]"
         >
           {label} <span aria-hidden="true" className="ml-2">→</span>
         </Link>

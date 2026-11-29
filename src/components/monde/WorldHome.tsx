@@ -91,7 +91,7 @@ export function WorldHome() {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      delete document.documentElement.dataset.bg;
+      document.documentElement.dataset.bg = "dark";
     };
   }, []);
 

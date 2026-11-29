@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#6D28D9",
+  themeColor: "#0d0a1a",
   width: "device-width",
   initialScale: 1,
   // Never block zoom: a lot of our users need it to read comfortably.
@@ -58,8 +58,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
-      <body className="flex min-h-screen flex-col bg-surface antialiased">
+    <html lang="fr" data-bg="dark">
+      <body className="theme-nuit page-nuit flex min-h-screen flex-col bg-surface antialiased">
         <LocaleProvider>
           <a
             href="#main"

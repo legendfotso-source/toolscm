@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { PricingCard } from "./PricingCard";
@@ -87,16 +86,6 @@ export function PricingContent({
   // "Payable" means there is a real way to hand over money today — through a
   // provider, or by Mobile Money and a human. Not "a provider exists".
   const payable = notchpay || campay || stripe || manualPayment;
-
-  // Same night as the homepage: dark backdrop, light header.
-  useEffect(() => {
-    document.documentElement.dataset.bg = "dark";
-    document.body.classList.add("theme-nuit", "page-nuit");
-    return () => {
-      delete document.documentElement.dataset.bg;
-      document.body.classList.remove("theme-nuit", "page-nuit");
-    };
-  }, []);
 
   const payment = notchpay || campay || stripe ? (
     // A payment provider is live: the customer can pay without anyone
