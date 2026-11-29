@@ -10,7 +10,7 @@ import { ToolGrid } from "@/components/ToolGrid";
 import { ToolSearch } from "@/components/ToolSearch";
 import { LockGlyph } from "@/components/home/Sections";
 
-const Monde3D = dynamic(() => import("./Monde3D"), { ssr: false });
+const Document3D = dynamic(() => import("./Document3D"), { ssr: false });
 
 /**
  * The homepage: a 3D scene fixed behind the page, a background that changes
@@ -20,14 +20,16 @@ const Monde3D = dynamic(() => import("./Monde3D"), { ssr: false });
  * The 3D only loads on capable devices with data saving off. Everyone else
  * gets the drawn mark: this site is used on small phones and metered data.
  */
-const BACKGROUNDS = ["#f3f0ff", "#0d0a1a", "#2e1065", "#120d24", "#4c1d95"];
+const BACKGROUNDS = ["#5b21b6", "#ff5b4f", "#d4f25c", "#120d24", "#7c3aed"];
+/** Section 2 is lime: dark text and a light header there, light everywhere else. */
+const LIGHT = [false, false, true, false, false];
 
 function hex(c: string) {
   return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 }
 function colourAt(s: number) {
   const i = Math.min(BACKGROUNDS.length - 2, Math.max(0, Math.floor(s)));
-  const f = Math.min(1, Math.max(0, s - i));
+  const f = Math.min(1, Math.max(0, (s - i - 0.7) / 0.3));
   const a = hex(BACKGROUNDS[i]);
   const b = hex(BACKGROUNDS[i + 1]);
   const t = f * f * (3 - 2 * f);
@@ -69,10 +71,15 @@ export function WorldHome() {
       state.current = s;
       if (bg.current) bg.current.style.background = colourAt(s);
       if (word.current) {
-        word.current.style.opacity = String(Math.max(0, 1 - s * 1.6));
-        word.current.style.transform = `translateY(${s * -80}px)`;
+        // One giant word per section, sliding in and out behind the object.
+        word.current.querySelectorAll<HTMLElement>("[data-word]").forEach((w, i) => {
+          const d = s - i - 0.4;
+          const o = Math.max(0, 1 - Math.abs(d) * 1.7);
+          w.style.opacity = String(o);
+          w.style.transform = `translateX(${-d * 18}vw)`;
+        });
       }
-      document.documentElement.dataset.bg = s < 0.55 ? "light" : "dark";
+      document.documentElement.dataset.bg = LIGHT[Math.min(4, Math.round(s))] ? "light" : "dark";
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -97,31 +104,36 @@ export function WorldHome() {
   return (
     <>
       <div ref={bg} className="fixed inset-0 -z-30" style={{ background: BACKGROUNDS[0] }} aria-hidden="true" />
-      <div
-        ref={word}
-        className="pointer-events-none fixed inset-x-0 top-[13vh] -z-20 select-none text-center text-[31vw] font-black leading-none tracking-[-0.07em] text-transparent [-webkit-text-stroke:2px_#1e1240] md:[-webkit-text-stroke:3px_#1e1240] md:bottom-[-1.5vw] md:top-auto md:text-[19vw]"
-        aria-hidden="true"
-      >
-        {t("world.word")}
+      <div ref={word} className="pointer-events-none fixed inset-x-0 bottom-[-1.2vw] -z-20 h-[24vw] select-none overflow-hidden opacity-50 md:h-[12.5vw] md:opacity-100" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div
+            key={i}
+            data-word
+            className={`absolute inset-x-0 bottom-0 whitespace-nowrap text-center text-[22vw] font-black uppercase leading-[0.8] tracking-[-0.06em] md:text-[12.5vw] ${i === 2 ? "text-white/80" : "text-white/90"}`}
+            style={{ opacity: i === 0 ? 1 : 0 }}
+          >
+            {t(`world.w${i}`, { n: usableTools().length })}
+          </div>
+        ))}
       </div>
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
-        {with3d && <Monde3D state={state} onFail={() => setFailed(true)} />}
+        {with3d && <Document3D state={state} onFail={() => setFailed(true)} />}
         {!with3d && modest !== null && <StaticMark />}
       </div>
 
       {/* 0 · The mark, on lavender. The search stays the way in. */}
-      <section data-scene="0" className="relative min-h-svh text-ink">
+      <section data-scene="0" className="relative min-h-[115svh] text-white">
         <div className="container-page grid min-h-[calc(100svh-4rem)] content-end pb-12 pt-10 md:content-start md:pb-[26vw] md:pt-16">
           <div className="max-w-xl">
-            <p className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.18em] text-violet-deep">
+            <p className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.18em] text-[#ddd6fe]">
               <LockGlyph />
               {t("world.eyebrow")}
             </p>
             <h1 className={`mt-5 text-[clamp(2.3rem,5.4vw,4.4rem)] ${display}`}>{t("home.heroTitle")}</h1>
-            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ink/70">{t("home.heroSubtitle")}</p>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-white/80">{t("home.heroSubtitle")}</p>
             <div className="mt-7 max-w-lg">
               <ToolSearch />
-              <p className="mt-2 text-[12.5px] text-ink/60">{t("home.searchHint")}</p>
+              <p className="mt-2 text-[12.5px] text-white/65">{t("home.searchHint")}</p>
             </div>
           </div>
         </div>
@@ -131,10 +143,10 @@ export function WorldHome() {
       <section data-scene="1" className="relative flex min-h-[150svh] items-center text-white">
         <div className="container-page sticky top-0 flex min-h-svh items-end pb-16 md:items-center md:pb-0">
           <div className="max-w-xl">
-            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#ff8a9a]">{t("world.problemEyebrow")}</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#ffe4e1]">{t("world.problemEyebrow")}</p>
             <h2 className={`mt-5 text-[clamp(2.2rem,5vw,4.3rem)] ${display}`}>{t("world.problemTitle")}</h2>
-            <p className="mt-6 max-w-md text-[17px] leading-relaxed text-white/70">{t("world.problemText")}</p>
-            <Link href="/comment-ca-marche" className="mt-8 inline-flex items-center gap-2 font-semibold text-[#ff8a9a] underline-offset-4 hover:underline">
+            <p className="mt-6 max-w-md text-[17px] leading-relaxed text-white/90">{t("world.problemText")}</p>
+            <Link href="/comment-ca-marche" className="mt-8 inline-flex items-center gap-2 font-semibold text-white underline underline-offset-4 hover:underline">
               {t("world.problemLink")} <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -142,16 +154,16 @@ export function WorldHome() {
       </section>
 
       {/* 2 · The solution. */}
-      <section data-scene="2" className="relative flex min-h-[150svh] items-center text-white">
+      <section data-scene="2" className="relative flex min-h-[170svh] items-center text-[#1a2e05]">
         <div className="container-page sticky top-0 flex min-h-svh items-end pb-16 md:items-center md:pb-0">
           <div className="max-w-xl">
-            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#c4b5fd]">{t("world.solutionEyebrow")}</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#3f6212]">{t("world.solutionEyebrow")}</p>
             <h2 className={`mt-5 text-[clamp(2.2rem,5vw,4.3rem)] ${display}`}>{t("world.solutionTitle")}</h2>
             <dl className="mt-10 grid gap-6 sm:grid-cols-3 md:max-w-2xl">
               {points.map(([a, b]) => (
-                <div key={a} className="min-w-0 border-t border-white/25 pt-4">
+                <div key={a} className="min-w-0 border-t border-[#1a2e05]/30 pt-4">
                   <dt className="text-[17px] font-bold">{a}</dt>
-                  <dd className="mt-1.5 text-[14.5px] leading-relaxed text-white/70">{b}</dd>
+                  <dd className="mt-1.5 text-[14.5px] leading-relaxed text-[#1a2e05]/75">{b}</dd>
                 </div>
               ))}
             </dl>

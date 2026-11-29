@@ -355,6 +355,11 @@
     "howPageTitle": "Three moves, and your file never leaves your device.",
     "howPageText": "Tools.cm does the work inside your browser. No software to install, no file sent away to be processed.",
     "nextTitle": "Ready to try it on your own file?",
-    "nextCta": "Choose a tool"
+    "nextCta": "Choose a tool",
+    "w0": "Tools",
+    "w1": "Too heavy",
+    "w2": "Lighter",
+    "w3": "{n} tools",
+    "w4": "Ready."
   }
 }

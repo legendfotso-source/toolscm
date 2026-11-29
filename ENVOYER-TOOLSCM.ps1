@@ -29,7 +29,7 @@ try {
   Write-Output ("GitHub est à : " + (git -C $depot log -1 --oneline))
 
   # Recopie : robocopy /MIR remplace tout sauf les dossiers et fichiers exclus.
-  robocopy $source $depot /MIR /XD .git node_modules .next .vercel /XF .env .env.local .env.production envoi-log.txt push-log.txt reparation-log.txt /NFL /NDL /NJH /NJS /NP | Out-Null
+  robocopy $source $depot /MIR /XD .git node_modules .next .vercel /XF .env .env.local .env.production envoi-log.txt push-log.txt reparation-log.txt message-envoi.txt /NFL /NDL /NJH /NJS /NP | Out-Null
   Write-Output "Fichiers recopiés (code robocopy $LASTEXITCODE, moins de 8 = normal)"
 
   Push-Location $depot
@@ -37,7 +37,9 @@ try {
   $changes = git status --short
   if (-not $changes) { Write-Output "Rien de nouveau à envoyer."; Pop-Location; return }
   $changes | Select-Object -First 40 | ForEach-Object { "  $_" }
-  git -c user.name="legendfotso-source" -c user.email="legendfotso-source@users.noreply.github.com" commit -q -m "Accueil 3D : pages qui se plient, scanner de verre, caméra qui voyage" 2>&1 | ForEach-Object { "$_" }
+  $msgFile = Join-Path $source 'message-envoi.txt'
+  $msg = if (Test-Path $msgFile) { (Get-Content $msgFile -Raw -Encoding UTF8).Trim() } else { "Mise à jour de Tools.cm" }
+  git -c user.name="legendfotso-source" -c user.email="legendfotso-source@users.noreply.github.com" commit -q -m "$msg" 2>&1 | ForEach-Object { "$_" }
   Write-Output "envoi..."
   $env:GCM_INTERACTIVE = 'always'
   git push origin main 2>&1 | ForEach-Object { "$_" }

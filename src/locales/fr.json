@@ -355,6 +355,11 @@
     "howPageTitle": "Trois gestes, et votre fichier ne quitte pas votre appareil.",
     "howPageText": "Tools.cm fait le travail dans votre navigateur. Pas de logiciel à installer, pas de fichier envoyé pour être traité.",
     "nextTitle": "Prêt à essayer sur votre propre fichier ?",
-    "nextCta": "Choisir un outil"
+    "nextCta": "Choisir un outil",
+    "w0": "Tools",
+    "w1": "Trop lourd",
+    "w2": "Plus léger",
+    "w3": "{n} outils",
+    "w4": "Prêt."
   }
 }
