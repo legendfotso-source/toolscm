@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { PricingCard } from "./PricingCard";
 import { FAQ } from "./FAQ";
@@ -86,37 +88,55 @@ export function PricingContent({
   // provider, or by Mobile Money and a human. Not "a provider exists".
   const payable = notchpay || campay || stripe || manualPayment;
 
+  // Same night as the homepage: dark backdrop, light header.
+  useEffect(() => {
+    document.documentElement.dataset.bg = "dark";
+    document.body.classList.add("theme-nuit", "page-nuit");
+    return () => {
+      delete document.documentElement.dataset.bg;
+      document.body.classList.remove("theme-nuit", "page-nuit");
+    };
+  }, []);
+
+  const payment = notchpay || campay || stripe ? (
+    // A payment provider is live: the customer can pay without anyone
+    // being involved.
+    <Card className="mx-auto max-w-2xl p-5">
+      <CheckoutButtons prices={prices} notchpay={notchpay} campay={campay} stripe={stripe} signedIn={signedIn} />
+    </Card>
+  ) : manualPayment ? (
+    // No provider, but Mobile Money is configured — so Pro can genuinely
+    // be bought today, by hand. Slower than an API and entirely real.
+    <div className="mx-auto max-w-2xl">
+      <ManualPayment prices={{ pro: proMonthly.amountXaf, max: maxMonthly.amountXaf }} />
+    </div>
+  ) : (
+    <Notice tone="info" className="mx-auto max-w-2xl text-center">
+      <p className="font-semibold">{t("pricing.comingSoonTitle")}</p>
+      <p className="mt-1">{t("pricing.comingSoonText")}</p>
+    </Notice>
+  );
+
   return (
-    <div className="container-page py-6 sm:py-8">
-      <div className="mx-auto max-w-4xl" id="how-to-pay">
+    <div className="theme-nuit relative">
+      {/* The night backdrop, with two soft violet glows. */}
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-[#0d0a1a]" aria-hidden="true">
+        <div className="absolute -top-[20vh] left-1/2 h-[70vh] w-[90vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(124,58,237,.35),transparent)]" />
+        <div className="absolute -bottom-[25vh] right-[-10vw] h-[60vh] w-[60vw] rounded-full bg-[radial-gradient(closest-side,rgba(255,91,79,.12),transparent)]" />
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-10 -z-[5] select-none overflow-hidden text-center text-[30vw] font-black uppercase leading-none tracking-[-0.07em] text-transparent [-webkit-text-stroke:1.5px_rgba(167,139,250,.14)] md:text-[22vw]" aria-hidden="true">
+        Pro
+      </div>
+    <div className="container-page relative py-6 sm:py-8">
+      <div className="mx-auto max-w-5xl">
         <Breadcrumbs items={[{ label: t("nav.pricing") }]} />
 
-        <SectionHeading title={t("pricing.title")} description={t("pricing.subtitle")} align="center" />
-
-        {notchpay || campay || stripe ? (
-          // A payment provider is live: the customer can pay without anyone
-          // being involved.
-          <Card className="mx-auto mb-8 max-w-2xl p-5">
-            <CheckoutButtons
-              prices={prices}
-              notchpay={notchpay}
-              campay={campay}
-              stripe={stripe}
-              signedIn={signedIn}
-            />
-          </Card>
-        ) : manualPayment ? (
-          // No provider, but Mobile Money is configured — so Pro can genuinely
-          // be bought today, by hand. Slower than an API and entirely real.
-          <div className="mx-auto mb-8 max-w-2xl">
-            <ManualPayment prices={{ pro: proMonthly.amountXaf, max: maxMonthly.amountXaf }} />
-          </div>
-        ) : (
-          <Notice tone="info" className="mx-auto mb-8 max-w-2xl text-center">
-            <p className="font-semibold">{t("pricing.comingSoonTitle")}</p>
-            <p className="mt-1">{t("pricing.comingSoonText")}</p>
-          </Notice>
-        )}
+        <div className="mx-auto mt-6 max-w-2xl text-center md:mt-12">
+          <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#c4b5fd]">{fr ? "Tarifs" : "Pricing"}</p>
+          <h1 className="mt-4 text-[clamp(2.2rem,5.5vw,4rem)] font-extrabold leading-[1] tracking-[-0.04em] text-white">{t("pricing.title")}</h1>
+          <p className="mx-auto mt-4 max-w-md text-[17px] leading-relaxed text-white/70">{t("pricing.subtitle")}</p>
+        </div>
+        <div className="mt-12" />
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <PricingCard
@@ -173,12 +193,23 @@ export function PricingContent({
           />
         </div>
 
+        <section id="how-to-pay" className="mt-16 scroll-mt-24">
+          <div className="mx-auto mb-6 max-w-2xl text-center">
+            <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#c4b5fd]">{fr ? "Payer" : "Pay"}</p>
+            <h2 className="mt-3 text-[clamp(1.7rem,3.6vw,2.6rem)] font-extrabold leading-tight tracking-[-0.03em] text-white">
+              {fr ? "Trois gestes depuis votre téléphone." : "Three steps from your phone."}
+            </h2>
+          </div>
+          {payment}
+        </section>
+
         <PlanComparison />
 
         <div className="mt-14">
           <FAQ items={PRICING_FAQ} title={t("pricing.faqTitle")} />
         </div>
       </div>
+    </div>
     </div>
   );
 }

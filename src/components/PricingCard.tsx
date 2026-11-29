@@ -31,9 +31,9 @@ export function PricingCard({
   return (
     <div
       className={cx(
-        "relative flex flex-col rounded-2xl border p-6 sm:p-7",
+        "relative flex flex-col rounded-3xl border p-6 backdrop-blur-md sm:p-7",
         featured
-          ? "border-violet-mid bg-white shadow-[0_4px_24px_-6px_rgb(109_40_217/0.18)] ring-1 ring-violet-mid"
+          ? "border-violet-mid bg-white shadow-[0_30px_80px_-30px_rgb(139_92_246/0.6)] ring-1 ring-violet-mid md:-translate-y-3"
           : "border-line bg-white",
       )}
     >

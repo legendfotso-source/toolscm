@@ -175,3 +175,48 @@ html[data-bg="light"] .site-header {
 html[data-bg="dark"] .site-header .bg-white {
   background: rgb(255 255 255 / 0.08);
 }
+
+/* ------------------------------------------------------------------
+   The pricing page wears the homepage's night: the same tokens,
+   redefined for a dark background, so every shared component
+   (cards, forms, notices) follows without being rewritten.
+------------------------------------------------------------------ */
+.theme-nuit {
+  --color-ink: #f4f2ff;
+  --color-ink-soft: #a9a3c4;
+  --color-surface: #130d26;
+  --color-surface-alt: #1c1436;
+  --color-line: #2e2552;
+  --color-violet-light: #1f1640;
+  --color-violet-border: #3d2f70;
+  --color-violet-deep: #8b5cf6;
+  --color-violet-mid: #a78bfa;
+  --color-success-light: #0f2a1d;
+  --color-danger-light: #2f1216;
+  --color-warn-light: #2c2410;
+  color: var(--color-ink);
+  color-scheme: dark;
+}
+.theme-nuit .bg-white {
+  background-color: rgb(255 255 255 / 0.045);
+}
+.theme-nuit input,
+.theme-nuit select,
+.theme-nuit textarea {
+  background-color: rgb(255 255 255 / 0.06);
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+.theme-nuit input::placeholder {
+  color: rgb(169 163 196 / 0.7);
+}
+.theme-nuit option {
+  background: #130d26;
+}
+
+html[data-bg] body.page-nuit {
+  background: #0d0a1a;
+}
+.theme-nuit .bg-white\/60 {
+  background-color: rgb(255 255 255 / 0.03);
+}
