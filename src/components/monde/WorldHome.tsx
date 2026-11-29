@@ -20,9 +20,9 @@ const Document3D = dynamic(() => import("./Document3D"), { ssr: false });
  * The 3D only loads on capable devices with data saving off. Everyone else
  * gets the drawn mark: this site is used on small phones and metered data.
  */
-const BACKGROUNDS = ["#5b21b6", "#ff5b4f", "#d4f25c", "#120d24", "#7c3aed"];
-/** Section 2 is lime: dark text and a light header there, light everywhere else. */
-const LIGHT = [false, false, true, false, false];
+const BACKGROUNDS = ["#150c2b", "#260d14", "#0f1d10", "#0b0a12", "#1b0f3a"];
+/** Dark backgrounds everywhere, so the seasonal snow shows; each keeps a hint of its colour. */
+const LIGHT = [false, false, false, false, false];
 
 function hex(c: string) {
   return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -109,7 +109,7 @@ export function WorldHome() {
           <div
             key={i}
             data-word
-            className={`absolute inset-x-0 bottom-0 whitespace-nowrap text-center text-[22vw] font-black uppercase leading-[0.8] tracking-[-0.06em] md:text-[12.5vw] ${i === 2 ? "text-white/80" : "text-white/90"}`}
+            className={`absolute inset-x-0 bottom-0 whitespace-nowrap text-center text-[22vw] font-black uppercase leading-[0.8] tracking-[-0.06em] md:text-[12.5vw] ${["text-[#a78bfa]/80", "text-[#ff5b4f]/80", "text-[#d4f25c]/75", "text-white/70", "text-[#a78bfa]/80"][i]}`}
             style={{ opacity: i === 0 ? 1 : 0 }}
           >
             {t(`world.w${i}`, { n: usableTools().length })}
@@ -143,7 +143,7 @@ export function WorldHome() {
       <section data-scene="1" className="relative flex min-h-[150svh] items-center text-white">
         <div className="container-page sticky top-0 flex min-h-svh items-end pb-16 md:items-center md:pb-0">
           <div className="max-w-xl">
-            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#ffe4e1]">{t("world.problemEyebrow")}</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#ff8a80]">{t("world.problemEyebrow")}</p>
             <h2 className={`mt-5 text-[clamp(2.2rem,5vw,4.3rem)] ${display}`}>{t("world.problemTitle")}</h2>
             <p className="mt-6 max-w-md text-[17px] leading-relaxed text-white/90">{t("world.problemText")}</p>
             <Link href="/comment-ca-marche" className="mt-8 inline-flex items-center gap-2 font-semibold text-white underline underline-offset-4 hover:underline">
@@ -154,16 +154,16 @@ export function WorldHome() {
       </section>
 
       {/* 2 · The solution. */}
-      <section data-scene="2" className="relative flex min-h-[170svh] items-center text-[#1a2e05]">
+      <section data-scene="2" className="relative flex min-h-[170svh] items-center text-white">
         <div className="container-page sticky top-0 flex min-h-svh items-end pb-16 md:items-center md:pb-0">
           <div className="max-w-xl">
-            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#3f6212]">{t("world.solutionEyebrow")}</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#d4f25c]">{t("world.solutionEyebrow")}</p>
             <h2 className={`mt-5 text-[clamp(2.2rem,5vw,4.3rem)] ${display}`}>{t("world.solutionTitle")}</h2>
             <dl className="mt-10 grid gap-6 sm:grid-cols-3 md:max-w-2xl">
               {points.map(([a, b]) => (
-                <div key={a} className="min-w-0 border-t border-[#1a2e05]/30 pt-4">
+                <div key={a} className="min-w-0 border-t border-white/25 pt-4">
                   <dt className="text-[17px] font-bold">{a}</dt>
-                  <dd className="mt-1.5 text-[14.5px] leading-relaxed text-[#1a2e05]/75">{b}</dd>
+                  <dd className="mt-1.5 text-[14.5px] leading-relaxed text-white/70">{b}</dd>
                 </div>
               ))}
             </dl>
