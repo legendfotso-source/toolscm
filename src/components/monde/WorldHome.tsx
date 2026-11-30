@@ -58,6 +58,7 @@ export function WorldHome() {
 
   useEffect(() => {
     let raf = 0;
+    const derniere = { fond: "" };
     const update = () => {
       raf = 0;
       // Progress measured 30 % down the screen; the first section starts at 0.
@@ -69,7 +70,11 @@ export function WorldHome() {
         if (i === 0 || r.top <= ref) s = i + Math.min(0.999, Math.max(0, p));
       });
       state.current = s;
-      if (bg.current) bg.current.style.background = colourAt(s);
+      {
+        // Ne repeindre le fond que si sa couleur change vraiment.
+        const c = colourAt(s);
+        if (bg.current && c !== derniere.fond) bg.current.style.background = derniere.fond = c;
+      }
       if (word.current) {
         // One giant word per section, sliding in and out behind the object.
         word.current.querySelectorAll<HTMLElement>("[data-word]").forEach((w, i) => {
@@ -79,7 +84,11 @@ export function WorldHome() {
           w.style.transform = `translateX(${-d * 18}vw)`;
         });
       }
-      document.documentElement.dataset.bg = LIGHT[Math.min(4, Math.round(s))] ? "light" : "dark";
+      {
+        // Un attribut posé sur <html> à chaque image fait recalculer toute la page : seulement s'il change.
+        const v = LIGHT[Math.min(4, Math.round(s))] ? "light" : "dark";
+        if (document.documentElement.dataset.bg !== v) document.documentElement.dataset.bg = v;
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -193,7 +202,7 @@ export function WorldHome() {
             <h2 className={`mt-5 text-[clamp(2.2rem,5vw,4.2rem)] ${display}`}>{t("world.endTitle")}</h2>
             <p className="mt-6 max-w-md text-[17px] leading-relaxed text-white/75">{t("world.endText")}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/outils" className="inline-flex min-h-12 items-center rounded-full bg-white px-7 font-bold text-violet-deep transition hover:bg-violet-light">
+              <Link href="/outils" className="inline-flex min-h-12 items-center rounded-full bg-white px-7 font-bold text-[#5b21b6] transition-[transform,background-color] duration-150 hover:bg-[#ede9fe] active:scale-[0.97]">
                 {t("world.endCta1")} →
               </Link>
               <Link href="/comment-ca-marche" className="inline-flex min-h-12 items-center rounded-full border border-white/30 px-7 font-semibold transition hover:border-white/70">

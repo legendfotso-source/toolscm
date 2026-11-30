@@ -163,7 +163,11 @@ function Personnage({ m, accent, fetes }: { m: Mascotte; accent: string; fetes: 
 
 const STYLE = `
 .cmp-racine{position:fixed;left:0;top:0;z-index:2147483001;will-change:transform;-webkit-tap-highlight-color:transparent}
-.cmp-bouton{position:relative;display:block;transform:rotate(var(--cmp-penche,0deg));width:var(--cmp-t);height:var(--cmp-t);border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
+.cmp-bouton{position:relative;display:block;transform:rotate(var(--cmp-penche,0deg));width:var(--cmp-t);height:var(--cmp-t);border:0;padding:0;background:none;cursor:pointer;will-change:transform}
+.cmp-bouton:before{content:"";position:absolute;left:20%;right:20%;bottom:-3px;height:9px;border-radius:50%;background:rgba(0,0,0,.3);filter:blur(4px);pointer-events:none}
+.cmp-bouton{transition:transform .6s cubic-bezier(.23,1,.32,1)}
+/* Au repos, les petites animations du dessin s'arrêtent ; elles reprennent quand il marche ou qu'on le survole. */
+.cmp-racine:not([data-bouge]) .cmp-bouton:not(:hover) svg *{animation-play-state:paused}
 .cmp-bouton:focus-visible{outline:3px solid var(--cmp-accent);outline-offset:4px;border-radius:50%}
 .cmp-flotte{animation:cmp-flotte 3.2s ease-in-out infinite}
 @keyframes cmp-flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
@@ -268,7 +272,10 @@ export function Compagnon({ site, nom, mascotte, accent, surAccent = "#fff", cac
     };
   }, []);
 
-  // La promenade : un point visé change toutes les 5 à 9 s, le compagnon y glisse avec un ressort doux.
+  // La promenade : toutes les 6 à 10 s, le compagnon glisse vers un nouveau point.
+  // Le trajet est confié au navigateur (une transition CSS sur `transform`, jouée
+  // hors du fil principal) au lieu d'être recalculé à chaque image en JavaScript :
+  // la page reste fluide, même sur un petit téléphone.
   useEffect(() => {
     if (!pret || cache || masque || calme) return;
     const el = racine.current;
@@ -280,46 +287,45 @@ export function Compagnon({ site, nom, mascotte, accent, surAccent = "#fff", cac
       // Téléphone : seulement le bas de l'écran, pour ne jamais gêner la lecture.
       return w < 640 ? { x0: 12, x1: w - s - 12, y0: h * 0.62, y1: h - s - 90 } : { x0: 24, x1: w - s - 24, y0: 90, y1: h - s - 24 };
     };
-    const z0 = zoneDe();
-    const pos = { x: z0.x1, y: z0.y1 };
-    const vit = { x: 0, y: 0 };
-    let cible = { ...pos };
-    let prochain = 0;
-    let raf = 0, avant = performance.now();
-    const viser = (now: number) => {
+    const DUREE = 2600;
+    const pos = { x: 0, y: 0 };
+    let minuteur = 0, fin = 0;
+    const poser = (x: number, y: number, anime: boolean) => {
       const z = zoneDe();
-      cible = { x: z.x0 + Math.random() * Math.max(0, z.x1 - z.x0), y: z.y0 + Math.random() * Math.max(0, z.y1 - z.y0) };
-      prochain = now + 5000 + Math.random() * 4000;
-    };
-    const image = (now: number) => {
-      const dt = Math.min(0.05, (now - avant) / 1000);
-      avant = now;
-      if (!reduit && !pause.current) {
-        if (now > prochain) viser(now);
-        vit.x += (cible.x - pos.x) * 0.6 * dt;
-        vit.y += (cible.y - pos.y) * 0.6 * dt;
-        vit.x *= 0.965;
-        vit.y *= 0.965;
-        const v = Math.hypot(vit.x, vit.y), max = 70;
-        if (v > max) {
-          vit.x *= max / v;
-          vit.y *= max / v;
-        }
-        pos.x += vit.x * dt;
-        pos.y += vit.y * dt;
-      }
-      const z = zoneDe();
-      pos.x = Math.min(Math.max(pos.x, 8), z.x1 + 16);
-      pos.y = Math.min(Math.max(pos.y, 8), Math.max(z.y1, 8));
-      const penche = Math.max(-10, Math.min(10, vit.x * 0.25));
-      el.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0)`;
-      el.style.setProperty("--cmp-penche", `${penche.toFixed(1)}deg`);
+      pos.x = Math.min(Math.max(x, 8), z.x1 + 16);
+      pos.y = Math.min(Math.max(y, 8), Math.max(z.y1, 8));
+      el.style.transition = anime ? `transform ${DUREE}ms cubic-bezier(0.45, 0, 0.25, 1)` : "none";
+      el.style.transform = `translate3d(${Math.round(pos.x)}px, ${Math.round(pos.y)}px, 0)`;
       el.dataset.cote = pos.x + taille() / 2 < window.innerWidth / 2 ? "g" : "d";
       el.style.setProperty("--cmp-t", `${taille()}px`);
-      raf = requestAnimationFrame(image);
     };
-    raf = requestAnimationFrame(image);
-    return () => cancelAnimationFrame(raf);
+    const promener = () => {
+      if (!reduit && !pause.current && document.visibilityState === "visible") {
+        const z = zoneDe();
+        const x = z.x0 + Math.random() * Math.max(0, z.x1 - z.x0);
+        const y = z.y0 + Math.random() * Math.max(0, z.y1 - z.y0);
+        // Il penche dans le sens de la marche, puis se redresse en arrivant.
+        el.style.setProperty("--cmp-penche", `${Math.max(-9, Math.min(9, (x - pos.x) / 40))}deg`);
+        el.dataset.bouge = "1";
+        poser(x, y, true);
+        window.clearTimeout(fin);
+        fin = window.setTimeout(() => {
+          el.style.setProperty("--cmp-penche", "0deg");
+          delete el.dataset.bouge;
+        }, DUREE);
+      }
+      minuteur = window.setTimeout(promener, 6000 + Math.random() * 4000);
+    };
+    const z0 = zoneDe();
+    poser(z0.x1, z0.y1, false);
+    minuteur = window.setTimeout(promener, 2500);
+    const redimension = () => poser(pos.x, pos.y, false);
+    window.addEventListener("resize", redimension);
+    return () => {
+      window.clearTimeout(minuteur);
+      window.clearTimeout(fin);
+      window.removeEventListener("resize", redimension);
+    };
   }, [pret, cache, masque, calme]);
 
   useEffect(() => {

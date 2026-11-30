@@ -59,7 +59,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" data-bg="dark">
-      <body className="theme-nuit page-nuit flex min-h-screen flex-col bg-surface antialiased">
+      <body className="theme-nuit page-nuit flex min-h-dvh flex-col bg-surface antialiased">
         <LocaleProvider>
           <a
             href="#main"

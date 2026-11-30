@@ -42,6 +42,7 @@ export function Footer() {
                     <li key={tool.id}>
                       <Link
                         href={`/tool/${tool.id}`}
+                        prefetch={false}
                         className="text-[13.5px] text-ink-soft transition-colors hover:text-violet-deep"
                       >
                         {tx(tool.name)}
@@ -101,6 +102,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   return (
     <Link
       href={href}
+      prefetch={false}
       className="text-[13.5px] text-ink-soft transition-colors hover:text-violet-deep"
     >
       {children}

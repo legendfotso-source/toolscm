@@ -13,8 +13,12 @@ export function ToolCard({ tool }: { tool: ToolDefinition }) {
   return (
     <Link
       href={`/tool/${tool.id}`}
+      // Une grille d'outils compte des dizaines de liens : les précharger tous
+      // occupait le téléphone plus d'une demi-seconde juste après l'affichage.
+      // La page d'un outil se charge au toucher, ce qui reste rapide.
+      prefetch={false}
       className={cx(
-        "group relative flex min-h-[104px] flex-col rounded-[14px] border bg-white p-4 transition-all duration-150",
+        "group relative flex min-h-[104px] flex-col rounded-[14px] border bg-white p-4 transition-[border-color,box-shadow,opacity,transform] duration-150 active:scale-[0.98]",
         comingSoon
           ? "border-line opacity-70 hover:opacity-100"
           : "border-line hover:border-violet-border hover:shadow-[0_4px_16px_-4px_rgb(109_40_217/0.12)]",

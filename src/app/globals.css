@@ -197,6 +197,11 @@ html[data-bg="dark"] .site-header .bg-white {
   color: var(--color-ink);
   color-scheme: dark;
 }
+/* Sur fond de nuit, le violet en texte doit être plus clair pour rester lisible
+   (contraste 4,5:1 minimum) ; les fonds violets gardent leur teinte. */
+.theme-nuit .text-violet-deep {
+  color: #a78bfa;
+}
 .theme-nuit .bg-white {
   background-color: rgb(255 255 255 / 0.045);
 }
@@ -219,4 +224,20 @@ html[data-bg] body.page-nuit {
 }
 .theme-nuit .bg-white\/60 {
   background-color: rgb(255 255 255 / 0.03);
+}
+
+/* Téléphone : un champ de moins de 16 px fait zoomer iPhone sur la page au moment
+   de la saisie, et elle ne dézoome pas ensuite. Les boutons répondent tout de suite
+   (pas d'attente de double tape) et un appui long ne sélectionne pas leur texte. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
+    font-size: max(16px, 1em);
+  }
+}
+button, a, [role="button"], summary, label {
+  touch-action: manipulation;
+}
+button, [role="button"] {
+  -webkit-user-select: none;
+  user-select: none;
 }
