@@ -1,0 +1,36 @@
+# Tools.cm sur Render, formule gratuite, en attendant le serveur netcup.
+# Render lit ce fichier (New > Blueprint) et demande lui-même les valeurs marquées « sync: false ».
+services:
+  - type: web
+    name: toolscm
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /robots.txt
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # Les avis laissés sur le site arrivent dans la console Répondo.
+      - key: AVIS_URL
+        value: https://repondo-xi.onrender.com/api/avis
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://hnmyekfjmqkscloyucas.supabase.co
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        value: sb_publishable_LAqCU5FgKwOn_e9tJ-stNg_o0HsoTd6
+      - key: ADMIN_EMAIL
+        value: legendfotso@gmail.com
+      - key: OWNER_EMAILS
+        value: legendfotso@gmail.com
+      # Créées par Render.
+      - key: USAGE_HASH_SALT
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      # À coller par Arthur dans Render, jamais ici.
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

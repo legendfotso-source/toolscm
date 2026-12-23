@@ -5,12 +5,13 @@ import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { CATEGORY_ORDER, toolsInCategory } from "@/lib/tools/registry";
 import { LogoMark } from "./Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { useAnnee } from "./Annee";
 
 const COLUMN_LIMIT = 5;
 
 export function Footer() {
+  const year = useAnnee();
   const { t, tx } = useLocale();
-  const year = new Date().getFullYear();
 
   return (
     <footer className="mt-20 border-t border-line bg-surface-alt">

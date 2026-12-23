@@ -299,11 +299,32 @@ export function Compagnon({ site, nom, mascotte, accent, surAccent = "#fff", cac
       el.dataset.cote = pos.x + taille() / 2 < window.innerWidth / 2 ? "g" : "d";
       el.style.setProperty("--cmp-t", `${taille()}px`);
     };
-    const promener = () => {
-      if (!reduit && !pause.current && document.visibilityState === "visible") {
-        const z = zoneDe();
+    // Y a-t-il un texte, un bouton ou un champ à cet endroit ? Le compagnon ne s'y pose jamais.
+    const occupe = (x: number, y: number) => {
+      const s = taille();
+      for (const [dx, dy] of [[0.5, 0.5], [0.08, 0.15], [0.92, 0.15], [0.08, 0.9], [0.92, 0.9]])
+        for (const e of document.elementsFromPoint(x + s * dx, y + s * dy)) {
+          if (el.contains(e)) continue;
+          if (e.closest("h1,h2,h3,h4,p,a,button,li,dt,dd,label,input,textarea,select,table,summary,blockquote,article,video,iframe")) return true;
+        }
+      return false;
+    };
+    const placeLibre = () => {
+      const z = zoneDe();
+      for (let k = 0; k < 14; k++) {
         const x = z.x0 + Math.random() * Math.max(0, z.x1 - z.x0);
         const y = z.y0 + Math.random() * Math.max(0, z.y1 - z.y0);
+        if (!occupe(x, y)) return { x, y };
+      }
+      // Rien de libre : il se range au bord droit, à la hauteur la moins gênante.
+      const bord = window.innerWidth - taille() - 8;
+      for (let y = z.y1; y > z.y0; y -= 40) if (!occupe(bord, y)) return { x: bord, y };
+      return { x: bord, y: z.y1 };
+    };
+    const promener = () => {
+      window.clearTimeout(minuteur);
+      if (!reduit && !pause.current && document.visibilityState === "visible") {
+        const { x, y } = placeLibre();
         // Il penche dans le sens de la marche, puis se redresse en arrivant.
         el.style.setProperty("--cmp-penche", `${Math.max(-9, Math.min(9, (x - pos.x) / 40))}deg`);
         el.dataset.bouge = "1";
@@ -321,7 +342,23 @@ export function Compagnon({ site, nom, mascotte, accent, surAccent = "#fff", cac
     minuteur = window.setTimeout(promener, 2500);
     const redimension = () => poser(pos.x, pos.y, false);
     window.addEventListener("resize", redimension);
+    // La page a défilé et un texte se retrouve sous lui : il s'écarte.
+    let arret = 0;
+    const defile = () => {
+      window.clearTimeout(arret);
+      arret = window.setTimeout(() => {
+        if (!pause.current && occupe(pos.x, pos.y)) {
+          if (reduit) {
+            const p = placeLibre();
+            poser(p.x, p.y, false);
+          } else promener();
+        }
+      }, 350);
+    };
+    window.addEventListener("scroll", defile, { passive: true });
     return () => {
+      window.clearTimeout(arret);
+      window.removeEventListener("scroll", defile);
       window.clearTimeout(minuteur);
       window.clearTimeout(fin);
       window.removeEventListener("resize", redimension);

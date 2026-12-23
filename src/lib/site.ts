@@ -27,7 +27,7 @@ function firstSet(...values: (string | undefined)[]): string | undefined {
 /**
  * Where this deployment lives.
  *
- * Tried in order: an explicit setting, Vercel's production domain, Vercel's
+ * Tried in order: an explicit setting, Render's own address, Vercel's production domain, Vercel's
  * per-deployment URL (which is what a preview build gets), and finally the real
  * domain. The last one is a constant, so this can never be empty and the site
  * can always be built — a missing setting must degrade to a slightly wrong
@@ -36,6 +36,7 @@ function firstSet(...values: (string | undefined)[]): string | undefined {
 export const SITE_URL = (
   firstSet(
     process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.RENDER_EXTERNAL_URL,
     process.env.VERCEL_PROJECT_PRODUCTION_URL &&
       `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`,
     process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,
