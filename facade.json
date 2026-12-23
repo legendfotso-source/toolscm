@@ -1,0 +1,25 @@
+{
+  "serveur": "https://toolscm-app.onrender.com",
+  "dynamique": [
+    "/account",
+    "/admin",
+    "/api",
+    "/auth",
+    "/payment"
+  ],
+  "reveil": [
+    "/"
+  ],
+  "textes": {
+    "fond": "#0d0a1a",
+    "encre": "#f4f1ff",
+    "fr": [
+      "On ouvre votre compte…",
+      "Quelques secondes, merci de patienter."
+    ],
+    "en": [
+      "Opening your account…",
+      "Just a few seconds, thank you."
+    ]
+  }
+}

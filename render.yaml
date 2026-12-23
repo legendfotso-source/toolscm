@@ -2,7 +2,7 @@
 # Render lit ce fichier (New > Blueprint) et demande lui-même les valeurs marquées « sync: false ».
 services:
   - type: web
-    name: toolscm
+    name: toolscm-app
     runtime: node
     plan: free
     region: frankfurt
@@ -15,6 +15,9 @@ services:
         value: "22"
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
+      # L'adresse montrée aux visiteurs est celle de la façade.
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://toolscm.onrender.com
       # Les avis laissés sur le site arrivent dans la console Répondo.
       - key: AVIS_URL
         value: https://repondo-xi.onrender.com/api/avis
@@ -34,3 +37,228 @@ services:
       # À coller par Arthur dans Render, jamais ici.
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+
+  # --- Façade ---
+  # Les pages publiques en fichiers fixes : un site statique ne s'endort jamais et ne consomme pas les 750 heures
+  # gratuites. Elle réveille toolscm-app quand un visiteur en a besoin (scripts/facade.mjs, facade.json).
+  # Une page ajoutée ? Relancer « node scripts/facade.mjs --regles » et recopier les règles ici.
+  - type: web
+    name: toolscm
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run facade
+    staticPublishPath: ./facade
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://toolscm.onrender.com
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        fromService:
+          type: web
+          name: toolscm-app
+          envVarKey: NEXT_PUBLIC_SUPABASE_URL
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        fromService:
+          type: web
+          name: toolscm-app
+          envVarKey: NEXT_PUBLIC_SUPABASE_ANON_KEY
+    headers:
+      - path: /_next/static/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+    routes:
+      - type: rewrite
+        source: /_serveur/*
+        destination: https://toolscm-app.onrender.com/*
+      - type: rewrite
+        source: /_next/*
+        destination: https://toolscm-app.onrender.com/_next/*
+      - type: rewrite
+        source: /account
+        destination: https://toolscm-app.onrender.com/account
+      - type: rewrite
+        source: /account/*
+        destination: https://toolscm-app.onrender.com/account/*
+      - type: rewrite
+        source: /admin
+        destination: https://toolscm-app.onrender.com/admin
+      - type: rewrite
+        source: /admin/*
+        destination: https://toolscm-app.onrender.com/admin/*
+      - type: rewrite
+        source: /api
+        destination: https://toolscm-app.onrender.com/api
+      - type: rewrite
+        source: /api/*
+        destination: https://toolscm-app.onrender.com/api/*
+      - type: rewrite
+        source: /auth
+        destination: https://toolscm-app.onrender.com/auth
+      - type: rewrite
+        source: /auth/*
+        destination: https://toolscm-app.onrender.com/auth/*
+      - type: rewrite
+        source: /payment
+        destination: https://toolscm-app.onrender.com/payment
+      - type: rewrite
+        source: /payment/*
+        destination: https://toolscm-app.onrender.com/payment/*
+      - type: rewrite
+        source: /blog
+        destination: /blog.html
+      - type: rewrite
+        source: /blog/alleger-photo-whatsapp-sans-perdre-qualite
+        destination: /blog/alleger-photo-whatsapp-sans-perdre-qualite.html
+      - type: rewrite
+        source: /blog/fusionner-documents-scannes-un-pdf
+        destination: /blog/fusionner-documents-scannes-un-pdf.html
+      - type: rewrite
+        source: /blog/photo-identite-4x4-soi-meme
+        destination: /blog/photo-identite-4x4-soi-meme.html
+      - type: rewrite
+        source: /blog/reduire-taille-pdf-telephone
+        destination: /blog/reduire-taille-pdf-telephone.html
+      - type: rewrite
+        source: /comment-ca-marche
+        destination: /comment-ca-marche.html
+      - type: rewrite
+        source: /contact
+        destination: /contact.html
+      - type: rewrite
+        source: /cookies
+        destination: /cookies.html
+      - type: rewrite
+        source: /offline
+        destination: /offline.html
+      - type: rewrite
+        source: /outils
+        destination: /outils.html
+      - type: rewrite
+        source: /outils/image
+        destination: /outils/image.html
+      - type: rewrite
+        source: /outils/pdf
+        destination: /outils/pdf.html
+      - type: rewrite
+        source: /outils/utility
+        destination: /outils/utility.html
+      - type: rewrite
+        source: /pricing
+        destination: /pricing.html
+      - type: rewrite
+        source: /privacy
+        destination: /privacy.html
+      - type: rewrite
+        source: /reset-password
+        destination: /reset-password.html
+      - type: rewrite
+        source: /reset-password/set
+        destination: /reset-password/set.html
+      - type: rewrite
+        source: /signin
+        destination: /signin.html
+      - type: rewrite
+        source: /signup
+        destination: /signup.html
+      - type: rewrite
+        source: /terms
+        destination: /terms.html
+      - type: rewrite
+        source: /tool/age-calculator
+        destination: /tool/age-calculator.html
+      - type: rewrite
+        source: /tool/blur-background
+        destination: /tool/blur-background.html
+      - type: rewrite
+        source: /tool/case-converter
+        destination: /tool/case-converter.html
+      - type: rewrite
+        source: /tool/compress-image
+        destination: /tool/compress-image.html
+      - type: rewrite
+        source: /tool/compress-pdf
+        destination: /tool/compress-pdf.html
+      - type: rewrite
+        source: /tool/crop-image
+        destination: /tool/crop-image.html
+      - type: rewrite
+        source: /tool/delete-pdf-pages
+        destination: /tool/delete-pdf-pages.html
+      - type: rewrite
+        source: /tool/dossier-pret
+        destination: /tool/dossier-pret.html
+      - type: rewrite
+        source: /tool/extract-text-pdf
+        destination: /tool/extract-text-pdf.html
+      - type: rewrite
+        source: /tool/jpg-to-pdf
+        destination: /tool/jpg-to-pdf.html
+      - type: rewrite
+        source: /tool/jpg-to-png
+        destination: /tool/jpg-to-png.html
+      - type: rewrite
+        source: /tool/merge-pdf
+        destination: /tool/merge-pdf.html
+      - type: rewrite
+        source: /tool/page-numbers-pdf
+        destination: /tool/page-numbers-pdf.html
+      - type: rewrite
+        source: /tool/passport-photo
+        destination: /tool/passport-photo.html
+      - type: rewrite
+        source: /tool/pdf-to-jpg
+        destination: /tool/pdf-to-jpg.html
+      - type: rewrite
+        source: /tool/pdf-to-word
+        destination: /tool/pdf-to-word.html
+      - type: rewrite
+        source: /tool/png-to-jpg
+        destination: /tool/png-to-jpg.html
+      - type: rewrite
+        source: /tool/protect-pdf
+        destination: /tool/protect-pdf.html
+      - type: rewrite
+        source: /tool/qr-generator
+        destination: /tool/qr-generator.html
+      - type: rewrite
+        source: /tool/qr-reader
+        destination: /tool/qr-reader.html
+      - type: rewrite
+        source: /tool/remove-background
+        destination: /tool/remove-background.html
+      - type: rewrite
+        source: /tool/resize-image
+        destination: /tool/resize-image.html
+      - type: rewrite
+        source: /tool/rotate-pdf
+        destination: /tool/rotate-pdf.html
+      - type: rewrite
+        source: /tool/scan-to-pdf
+        destination: /tool/scan-to-pdf.html
+      - type: rewrite
+        source: /tool/sign-pdf
+        destination: /tool/sign-pdf.html
+      - type: rewrite
+        source: /tool/split-pdf
+        destination: /tool/split-pdf.html
+      - type: rewrite
+        source: /tool/unlock-pdf
+        destination: /tool/unlock-pdf.html
+      - type: rewrite
+        source: /tool/watermark-image
+        destination: /tool/watermark-image.html
+      - type: rewrite
+        source: /tool/watermark-pdf
+        destination: /tool/watermark-pdf.html
+      - type: rewrite
+        source: /tool/word-counter
+        destination: /tool/word-counter.html
+      - type: rewrite
+        source: /tool/word-to-pdf
+        destination: /tool/word-to-pdf.html

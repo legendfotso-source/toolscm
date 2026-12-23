@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { NextResponse } from "next/server";
 
 import { hit, requesterKey } from "@/lib/rate-limit";
@@ -141,7 +142,7 @@ function referrerHost(headers: Headers): string | null {
     // Our own pages linking to each other are not a traffic source. The Host
     // header can carry a port; the referrer's hostname never does.
     const self = (headers.get("host") ?? "").split(":")[0];
-    if (hostname === self) return null;
+    if (hostname === self || SITE_URL === `https://${hostname}`) return null;
 
     return hostname.slice(0, 80);
   } catch {

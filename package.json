@@ -20,7 +20,8 @@
     "test:layout": "node tests/run-layout-tests.mjs",
     "test:access": "node tests/run-access-tests.mjs",
     "paste-file": "node scripts/build-paste-file.mjs",
-    "test:notify": "node tests/run-notify-tests.mjs"
+    "test:notify": "node tests/run-notify-tests.mjs",
+    "facade": "npm run build && node scripts/facade.mjs"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.0",

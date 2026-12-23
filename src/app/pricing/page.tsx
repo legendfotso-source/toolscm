@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
 import { PricingContent } from "@/components/PricingContent";
-import { getSettings } from "@/lib/settings";
-import { pricesByTier } from "@/lib/payments/plans";
-import { notchpayConfigured } from "@/lib/payments/providers/notchpay";
-import { campayConfigured } from "@/lib/payments/providers/campay";
-import { stripeConfigured } from "@/lib/payments/providers/stripe";
-import { currentUser } from "@/lib/supabase/server-client";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { offre } from "@/lib/payments/offre";
 
 export const metadata: Metadata = {
   title: "Tarifs",
@@ -15,26 +9,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 
-// Prices and which payment methods are live come from the database, so this
-// page cannot be baked at build time.
-export const dynamic = "force-dynamic";
+// Prepared ahead of time so the page opens at once, even while the server is
+// asleep. Prices and open payment methods live in the database: the page asks
+// /api/prix for the current ones as soon as it is open, and checkout always
+// charges what the server says, never what the page displayed.
+export const revalidate = 300;
 
 export default async function PricingPage() {
-  const settings = await getSettings();
-  const user = isSupabaseConfigured() ? await currentUser() : null;
-
-  // A provider counts as available only when it has keys AND payments have
-  // been switched on deliberately in /admin. Two locks, because a half-live
-  // payment button is worse than none.
-  const live = settings.payments_enabled;
-
-  return (
-    <PricingContent
-      notchpay={live && notchpayConfigured()}
-      campay={live && campayConfigured()}
-      stripe={live && stripeConfigured()}
-      signedIn={Boolean(user)}
-      prices={pricesByTier(settings)}
-    />
-  );
+  return <PricingContent {...await offre()} />;
 }

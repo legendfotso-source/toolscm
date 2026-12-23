@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { PricingCard } from "./PricingCard";
@@ -57,20 +58,30 @@ const PRICING_FAQ: ToolFaqEntry[] = [
   },
 ];
 
-export function PricingContent({
-  notchpay = false,
-  campay = false,
-  stripe = false,
-  signedIn = false,
-  prices,
-}: {
+type Props = {
   notchpay?: boolean;
   campay?: boolean;
   stripe?: boolean;
-  signedIn?: boolean;
   /** Every plan length for each paid tier, priced on the server. */
   prices: Record<PaidTier, Plan[]>;
-}) {
+};
+
+export function PricingContent(initial: Props) {
+  // The page was prepared ahead of time; /api/prix has the current offer.
+  const [current, setCurrent] = useState<(Props & { signedIn?: boolean }) | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/prix", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((o) => {
+        if (alive && o?.prices?.pro) setCurrent(o);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const { notchpay = false, campay = false, stripe = false, prices, signedIn = false } = { ...initial, ...current } as Props & { signedIn?: boolean };
   const { t, locale } = useLocale();
   const fr = locale === "fr";
 
