@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { browserClient } from "@/lib/supabase/browser";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { AUTH_CLIENT_EVENT, hasSessionCookie, isSupabaseConfigured } from "@/lib/supabase/config";
 
 export type AuthUser = {
   id: string;
@@ -29,6 +28,9 @@ export type AuthState = {
  * second on every page load for a signed-in person reads as a bug, and a
  * signed-out person briefly seeing their own avatar would be worse.
  *
+ * The account library is only downloaded when there is a session to look up, or
+ * when another part of the page (the sign-in form) starts using it.
+ *
  * It subscribes to auth changes, so signing in or out updates the header
  * without a reload — including after the Google round trip, which returns to
  * the site through /auth/callback.
@@ -39,22 +41,39 @@ export function useAuthUser(): AuthState {
 
   useEffect(() => {
     if (!configured) return;
-    const client = browserClient();
-    if (!client) return;
 
     let cancelled = false;
+    let started = false;
+    let unsubscribe = () => {};
 
-    void client.auth.getUser().then(({ data }) => {
-      if (!cancelled) setState({ user: toAuthUser(data.user), known: true });
-    });
+    const start = async () => {
+      if (started) return;
+      started = true;
+      const { browserClient } = await import("@/lib/supabase/browser");
+      const client = browserClient();
+      if (!client || cancelled) return;
 
-    const { data: subscription } = client.auth.onAuthStateChange((_event, session) => {
-      if (!cancelled) setState({ user: toAuthUser(session?.user ?? null), known: true });
-    });
+      void client.auth.getUser().then(({ data }) => {
+        if (!cancelled) setState({ user: toAuthUser(data.user), known: true });
+      });
+      const { data: subscription } = client.auth.onAuthStateChange((_event, session) => {
+        if (!cancelled) setState({ user: toAuthUser(session?.user ?? null), known: true });
+      });
+      unsubscribe = () => subscription.subscription.unsubscribe();
+    };
+    const onClient = () => void start();
+
+    if (hasSessionCookie()) void start();
+    else
+      queueMicrotask(() => {
+        if (!cancelled && !started) setState({ user: null, known: true });
+      });
+    window.addEventListener(AUTH_CLIENT_EVENT, onClient);
 
     return () => {
       cancelled = true;
-      subscription.subscription.unsubscribe();
+      window.removeEventListener(AUTH_CLIENT_EVENT, onClient);
+      unsubscribe();
     };
   }, [configured]);
 

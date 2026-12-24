@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { CLE_NEIGE } from "./Neige";
-import { enFetes } from "./saison";
+import { momentFetes, type Moment } from "./saison";
 
 /**
  * Le petit compagnon qui se promène sur le site. On le touche, il ouvre une
@@ -99,6 +99,18 @@ function Bonnet() {
   );
 }
 
+/** À la nouvelle année, le bonnet laisse la place au chapeau de fête. */
+function ChapeauFete() {
+  return (
+    <g className="cmp-bonnet" transform="translate(-2 -7) rotate(-8 32 14)">
+      <path d="M20 19 L35 -7 L46 19 Z" fill="#e0a52f" />
+      <path d="M24.5 11.5 L42.6 11.5 L40.2 5.6 L28 5.6 Z" fill="#fff3d2" />
+      <circle cx="35" cy="-7" r="4" fill="#fff3d2" />
+      <path d="M19 19.5 Q33 24 47 19.5" stroke="#fff3d2" strokeWidth="3" strokeLinecap="round" fill="none" />
+    </g>
+  );
+}
+
 function Yeux({ y = 30, ecart = 8, cx = 32 }: { y?: number; ecart?: number; cx?: number }) {
   return (
     <g className="cmp-yeux">
@@ -110,7 +122,7 @@ function Yeux({ y = 30, ecart = 8, cx = 32 }: { y?: number; ecart?: number; cx?:
   );
 }
 
-function Personnage({ m, accent, fetes }: { m: Mascotte; accent: string; fetes: boolean }) {
+function Personnage({ m, accent, fetes }: { m: Mascotte; accent: string; fetes: Moment }) {
   return (
     <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" style={{ overflow: "visible" }}>
       {m === "bulle" && (
@@ -156,7 +168,8 @@ function Personnage({ m, accent, fetes }: { m: Mascotte; accent: string; fetes: 
           <path d="M28 37 Q32 40 36 37" stroke="#1b1b1f" strokeWidth="2" fill="none" strokeLinecap="round" />
         </g>
       )}
-      {fetes && <Bonnet />}
+      {fetes === "noel" && <Bonnet />}
+      {fetes === "nouvelan" && <ChapeauFete />}
     </svg>
   );
 }
@@ -231,7 +244,7 @@ export function Compagnon({ site, nom, mascotte, accent, surAccent = "#fff", cac
   const [survol, setSurvol] = useState(false);
   const [info, setInfo] = useState(false);
   const [saute, setSaute] = useState(false);
-  const [fetes, setFetes] = useState(false);
+  const [fetes, setFetes] = useState<Moment>(null);
   const [neige, setNeige] = useState(true);
   const [type, setType] = useState("modification");
   const [message, setMessage] = useState("");
@@ -255,7 +268,7 @@ export function Compagnon({ site, nom, mascotte, accent, surAccent = "#fff", cac
     /* eslint-disable react-hooks/set-state-in-effect */
     setCache(lireLs(CLE_CACHE) === "1");
     setNeige(lireLs(CLE_NEIGE) !== "1");
-    setFetes(enFetes());
+    setFetes(momentFetes());
     setPret(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     let dejaVu = false;
@@ -413,7 +426,7 @@ export function Compagnon({ site, nom, mascotte, accent, surAccent = "#fff", cac
       {cache || calme ? (
         <button type="button" className="cmp-onglet" onClick={() => { if (cache) { setCache(false); ecrireLs(CLE_CACHE, null); } setOuvert(true); }} aria-label={t.ouvrir}>
           <span style={{ width: 22, height: 22, display: "inline-block" }} className={`cmp-m-${mascotte}`}>
-            <Personnage m={mascotte} accent="#fff" fetes={false} />
+            <Personnage m={mascotte} accent="#fff" fetes={null} />
           </span>
           {t.montrer}
         </button>

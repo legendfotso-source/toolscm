@@ -10,6 +10,8 @@ import { ToolGrid } from "@/components/ToolGrid";
 import { ToolSearch } from "@/components/ToolSearch";
 import { LockGlyph } from "@/components/home/Sections";
 
+import { useRepos } from "./useRepos";
+
 const Document3D = dynamic(() => import("./Document3D"), { ssr: false });
 
 /**
@@ -44,16 +46,18 @@ function modestDevice() {
 const display = "font-extrabold leading-[0.98] tracking-[-0.04em]";
 
 export function WorldHome() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const state = useRef(0);
   const bg = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLDivElement>(null);
+  const veil = useRef<HTMLDivElement>(null);
   const modest = useSyncExternalStore(
     () => () => {},
     () => modestDevice(),
     () => null,
   );
   const [failed, setFailed] = useState(false);
+  const rested = useRepos();
   const with3d = modest === false && !failed;
 
   useEffect(() => {
@@ -74,6 +78,10 @@ export function WorldHome() {
         // Ne repeindre le fond que si sa couleur change vraiment.
         const c = colourAt(s);
         if (bg.current && c !== derniere.fond) bg.current.style.background = derniere.fond = c;
+      }
+      if (veil.current) {
+        const v = Math.min(1, Math.max(0, (s - 3.02) / 0.1)) * (1 - Math.min(1, Math.max(0, (s - 3.84) / 0.1)));
+        veil.current.style.opacity = v.toFixed(2);
       }
       if (word.current) {
         // One giant word per section, sliding in and out behind the object.
@@ -126,12 +134,15 @@ export function WorldHome() {
         ))}
       </div>
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
-        {with3d && <Document3D state={state} onFail={() => setFailed(true)} />}
+        {with3d && rested && <Document3D state={state} lang={locale} onFail={() => setFailed(true)} />}
         {!with3d && modest !== null && <StaticMark />}
+        {/* The text always reads: the scene dims behind it, and behind the tool cards. */}
+        <div className="absolute inset-0 hidden md:block md:bg-[linear-gradient(90deg,rgba(9,6,16,.78)_0%,rgba(9,6,16,.5)_32%,rgba(9,6,16,0)_56%)]" />
+        <div ref={veil} className="absolute inset-0 bg-[rgba(9,7,16,.82)] opacity-0" />
       </div>
 
       {/* 0 · The mark, on lavender. The search stays the way in. */}
-      <section data-scene="0" className="relative min-h-[115svh] text-white">
+      <section data-scene="0" className="relative min-h-[115svh] text-white max-md:bg-[linear-gradient(0deg,rgba(17,9,36,0)_0%,rgba(17,9,36,.9)_10%,rgba(17,9,36,.86)_46%,rgba(17,9,36,0)_68%)]">
         <div className="container-page grid min-h-[calc(100svh-4rem)] content-end pb-12 pt-10 md:content-start md:pb-[26vw] md:pt-16">
           <div className="max-w-xl">
             <p className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.18em] text-[#ddd6fe]">
@@ -150,7 +161,7 @@ export function WorldHome() {
 
       {/* 1 · The problem. */}
       <section data-scene="1" className="relative flex min-h-[150svh] items-center text-white">
-        <div className="container-page sticky top-0 flex min-h-svh items-end pb-16 md:items-center md:pb-0">
+        <div className="container-page sticky top-0 flex min-h-svh items-end pb-16 max-md:bg-[linear-gradient(0deg,rgba(14,8,16,0)_0%,rgba(14,8,16,.9)_8%,rgba(14,8,16,.84)_50%,rgba(14,8,16,0)_72%)] md:items-center md:pb-[7vw]">
           <div className="max-w-xl">
             <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#ff8a80]">{t("world.problemEyebrow")}</p>
             <h2 className={`mt-5 text-[clamp(2.2rem,5vw,4.3rem)] ${display}`}>{t("world.problemTitle")}</h2>
@@ -164,7 +175,7 @@ export function WorldHome() {
 
       {/* 2 · The solution. */}
       <section data-scene="2" className="relative flex min-h-[170svh] items-center text-white">
-        <div className="container-page sticky top-0 flex min-h-svh items-end pb-16 md:items-center md:pb-0">
+        <div className="container-page sticky top-0 flex min-h-svh items-end pb-16 max-md:bg-[linear-gradient(0deg,rgba(14,8,16,0)_0%,rgba(14,8,16,.9)_8%,rgba(14,8,16,.84)_50%,rgba(14,8,16,0)_72%)] md:items-center md:pb-[7vw]">
           <div className="max-w-xl">
             <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#d4f25c]">{t("world.solutionEyebrow")}</p>
             <h2 className={`mt-5 text-[clamp(2.2rem,5vw,4.3rem)] ${display}`}>{t("world.solutionTitle")}</h2>
@@ -195,14 +206,14 @@ export function WorldHome() {
       </section>
 
       {/* 4 · Next step. */}
-      <section data-scene="4" className="relative flex min-h-svh items-end pb-24 text-white md:items-center">
+      <section data-scene="4" className="relative flex min-h-svh items-end pb-24 text-white max-md:bg-[linear-gradient(0deg,rgba(20,11,44,.94)_0%,rgba(20,11,44,.84)_44%,rgba(20,11,44,0)_66%)] md:items-center">
         <div className="container-page">
           <div className="max-w-2xl">
             <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-[#ddd6fe]">{t("world.endEyebrow")}</p>
             <h2 className={`mt-5 text-[clamp(2.2rem,5vw,4.2rem)] ${display}`}>{t("world.endTitle")}</h2>
             <p className="mt-6 max-w-md text-[17px] leading-relaxed text-white/75">{t("world.endText")}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/outils" className="inline-flex min-h-12 items-center rounded-full bg-white px-7 font-bold text-[#5b21b6] transition-[transform,background-color] duration-150 hover:bg-[#ede9fe] active:scale-[0.97]">
+              <Link href="/outils" className="inline-flex min-h-12 items-center rounded-full bg-[#ffffff] px-7 font-bold text-[#5b21b6] transition-[transform,background-color] duration-150 hover:bg-[#ede9fe] active:scale-[0.97]">
                 {t("world.endCta1")} →
               </Link>
               <Link href="/comment-ca-marche" className="inline-flex min-h-12 items-center rounded-full border border-white/30 px-7 font-semibold transition hover:border-white/70">

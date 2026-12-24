@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
-import { browserClient } from "@/lib/supabase/browser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { initialFor, useAuthUser } from "@/lib/useAuthUser";
 import { useUsage } from "@/lib/usage/useUsage";
@@ -80,6 +79,7 @@ export function AccountMenu({ variant = "desktop" }: { variant?: "desktop" | "mo
 
   const signOut = async () => {
     setSigningOut(true);
+    const { browserClient } = await import("@/lib/supabase/browser");
     await browserClient()?.auth.signOut();
     setOpen(false);
     setSigningOut(false);

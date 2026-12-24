@@ -74,7 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <ServiceWorker />
           <PageViews />
-          <Neige />
+          <Neige motif="papier" />
           <Compagnon site="toolscm" nom="Tools.cm" mascotte="engrenage" accent="#6d28d9" cacherSur={["/admin"]} calmeSur={["/tool", "/account", "/payment"]} />
         </LocaleProvider>
       </body>

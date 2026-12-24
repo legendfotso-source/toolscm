@@ -45,3 +45,15 @@ export function usageHashSalt(): string {
   const configured = process.env.USAGE_HASH_SALT?.trim();
   return configured || "toolscm-default-salt-change-me";
 }
+
+/** Fired by the browser client the first time it is created on a page. */
+export const AUTH_CLIENT_EVENT = "toolscm:auth-client";
+
+/**
+ * Is there a session to look up at all? The browser client keeps it in cookies
+ * named sb-<project>-auth-token, so their absence means nobody is signed in —
+ * and most visitors never need the 60 KB account library.
+ */
+export function hasSessionCookie(): boolean {
+  return typeof document !== "undefined" && document.cookie.includes("-auth-token");
+}
