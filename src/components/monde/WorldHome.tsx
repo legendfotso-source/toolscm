@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 import { popularTools, usableTools } from "@/lib/tools/registry";
@@ -10,9 +10,13 @@ import { ToolGrid } from "@/components/ToolGrid";
 import { ToolSearch } from "@/components/ToolSearch";
 import { LockGlyph } from "@/components/home/Sections";
 
-import { useRepos } from "./useRepos";
+import { Affiches } from "./Affiches";
+import { useScene } from "./useScene";
 
 const Document3D = dynamic(() => import("./Document3D"), { ssr: false });
+
+/** L'avancement à partir duquel chaque image de la scène s'affiche (appareils sans carte graphique). */
+const SEUILS = [0, 0.65, 1.72, 2.25, 2.7, 3.8] as const;
 
 /**
  * The homepage: a 3D scene fixed behind the page, a background that changes
@@ -38,10 +42,6 @@ function colourAt(s: number) {
   return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(",")})`;
 }
 
-function modestDevice() {
-  const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  return (n.hardwareConcurrency ?? 8) <= 2 || (n.deviceMemory ?? 8) <= 2 || n.connection?.saveData === true;
-}
 
 const display = "font-extrabold leading-[0.98] tracking-[-0.04em]";
 
@@ -51,14 +51,7 @@ export function WorldHome() {
   const bg = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
-  const modest = useSyncExternalStore(
-    () => () => {},
-    () => modestDevice(),
-    () => null,
-  );
-  const [failed, setFailed] = useState(false);
-  const rested = useRepos();
-  const with3d = modest === false && !failed;
+  const { mode, renoncer } = useScene();
 
   useEffect(() => {
     let raf = 0;
@@ -134,8 +127,8 @@ export function WorldHome() {
         ))}
       </div>
       <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
-        {with3d && rested && <Document3D state={state} lang={locale} onFail={() => setFailed(true)} />}
-        {!with3d && modest !== null && <StaticMark />}
+        {mode === "3d" && <Document3D state={state} lang={locale} onFail={renoncer} />}
+        {mode === "affiches" && <Affiches etat={state} seuils={SEUILS} />}
         {/* The text always reads: the scene dims behind it, and behind the tool cards. */}
         <div className="absolute inset-0 hidden md:block md:bg-[linear-gradient(90deg,rgba(9,6,16,.78)_0%,rgba(9,6,16,.5)_32%,rgba(9,6,16,0)_56%)]" />
         <div ref={veil} className="absolute inset-0 bg-[rgba(9,7,16,.82)] opacity-0" />
@@ -224,18 +217,5 @@ export function WorldHome() {
         </div>
       </section>
     </>
-  );
-}
-
-/** Without 3D: the mark, drawn, still. */
-function StaticMark() {
-  return (
-    <div className="absolute inset-0 flex items-start justify-center pt-[16vh] md:items-center md:justify-end md:pr-[12vw] md:pt-0">
-      <svg viewBox="0 0 32 32" className="w-[38vw] max-w-[320px] drop-shadow-[0_30px_40px_rgba(46,16,101,.35)]" aria-hidden="true">
-        <path d="M12 8.5h5.6L22 12.9V22a1.5 1.5 0 0 1-1.5 1.5h-8.5A1.5 1.5 0 0 1 10.5 22V10a1.5 1.5 0 0 1 1.5-1.5Z" fill="#8b5cf6" />
-        <path d="M17.4 8.5 22 13.1h-3.6a1 1 0 0 1-1-1V8.5Z" fill="#ddd6fe" />
-        <path d="M13.6 16.4h5M13.6 19.2h3.2" stroke="#2e1065" strokeWidth="1.2" strokeLinecap="round" />
-      </svg>
-    </div>
   );
 }

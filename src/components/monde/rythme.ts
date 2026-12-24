@@ -24,6 +24,8 @@ type Reglages = {
   cible: () => number;
   /** Une image : avancement lissé, secondes écoulées depuis la dernière, temps total. */
   image: (s: number, dt: number, t: number) => void;
+  /** L'appareil n'y arrive pas : la page prend les images à la place. */
+  abandon?: () => void;
   /** Après un changement de taille. */
   cadrer?: (largeur: number, hauteur: number) => void;
 };
@@ -40,6 +42,7 @@ export function lancerRythme(r: Reglages): () => void {
   let avant = 0;
   let lent = 0;
   let vues = 0;
+  let debuts = 0;
   let fini = false;
   let dernierGeste = performance.now();
 
@@ -77,6 +80,15 @@ export function lancerRythme(r: Reglages): () => void {
     if (!reduit) t += Math.min(dt, 0.05);
     dessiner(dt);
     if (vues++ === 0) toile.style.opacity = "1";
+    // Les deux premières images préparent tout ; si les suivantes traînent encore, on n'insiste pas.
+    if (vues > 2 && vues <= 7 && !process.env.NEXT_PUBLIC_BANC) {
+      debuts += ecart;
+      if (vues === 7 && debuts / 5 > 320 && r.abandon) {
+        fini = true;
+        r.abandon();
+        return;
+      }
+    }
     // Mesure : les vingt premières images ne comptent pas (textures, préparation).
     if (vues > 20 && !process.env.NEXT_PUBLIC_BANC) {
       lent = lent * 0.92 + ecart * 0.08;
@@ -121,7 +133,7 @@ export function lancerRythme(r: Reglages): () => void {
   if (process.env.NEXT_PUBLIC_BANC) {
     // Banc d'essai (jamais dans le site en ligne) : une seule image, à l'avancement voulu.
     Object.assign(window, {
-      __image: (temps: number) => {
+      __image: (temps: number, photo = 0) => {
         fini = true;
         cancelAnimationFrame(raf);
         toile.style.transition = "none";
@@ -131,6 +143,13 @@ export function lancerRythme(r: Reglages): () => void {
         const a = performance.now();
         renderer.render(scene, camera);
         const i = renderer.info.render;
+        if (photo) {
+          densite = photo;
+          taille();
+          r.image(s, 0.05, temps);
+          renderer.render(scene, camera);
+          return toile.toDataURL("image/png");
+        }
         return `s=${s.toFixed(2)} appels=${i.calls} triangles=${i.triangles} ${Math.round(performance.now() - a)}ms`;
       },
     });

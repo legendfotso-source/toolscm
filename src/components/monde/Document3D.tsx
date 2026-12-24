@@ -695,6 +695,7 @@ export default function Document3D({ state, onFail, lang = "fr" }: Props) {
       reduit: reduced,
       cible: () => state.current ?? 0,
       image,
+      abandon: onFail,
       cadrer: (w, h) => {
         wide = w / h > 0.95;
       },
