@@ -4,11 +4,12 @@ import { adminClient } from "@/lib/supabase/admin";
 import { getSettings } from "@/lib/settings";
 import { TIERS, type TierId } from "@/lib/payments/tiers";
 import { usageHashSalt } from "@/lib/supabase/config";
+import { originOf } from "@/lib/ip";
 import { dailyFingerprint, stableFingerprint, utcDay } from "./hash";
 
 export type UsageVerdict = {
   allowed: boolean;
-  /** Operations used today on this device. */
+  /** Operations used today on this account. */
   used: number;
   /** Remaining today; -1 means no limit applies. */
   remaining: number;
@@ -61,12 +62,30 @@ export function dailyVisitorHash(headers: Headers, day: string = utcDay()): stri
  * hash without being returned, stored or logged anywhere else.
  */
 function identify(headers: Headers): { ip: string; agent: string } {
-  const forwarded = headers.get("x-forwarded-for") ?? "";
+  const origin = originOf(headers);
   return {
-    ip: forwarded.split(",")[0]?.trim() || headers.get("x-real-ip") || "unknown",
+    ip: origin.claimed ?? origin.trusted ?? "unknown",
     agent: headers.get("user-agent") ?? "",
   };
 }
+
+/**
+ * The address nobody can choose, hashed, without the browser name — which is
+ * just as easy to invent. Used for the loose half of every limit.
+ */
+export function trustedFingerprint(headers: Headers): string {
+  return stableFingerprint(usageHashSalt(), `trusted:${originOf(headers).trusted ?? "unknown"}`, "");
+}
+
+/**
+ * Who the daily allowance belongs to.
+ *
+ * The account, whenever there is one. It used to be the device identifier,
+ * which the browser makes up: clearing the site's data, or simply sending
+ * another one, gave a fresh allowance every time. The identifier only still
+ * matters on a deployment without accounts.
+ */
+const subjectOf = (deviceId: string, userId: string | null) => userId ?? deviceId;
 
 /**
  * Decide whether one more free operation is allowed, and count it.
@@ -77,11 +96,13 @@ function identify(headers: Headers): { ip: string; agent: string } {
  */
 export async function consumeOperation({
   deviceId,
+  userId,
   tool,
   headers,
   tier,
 }: {
   deviceId: string;
+  userId: string | null;
   tool: string;
   headers: Headers;
   tier: TierId;
@@ -117,7 +138,7 @@ export async function consumeOperation({
 
   const device = await client.rpc("consume_operation", {
     p_subject_type: "device",
-    p_subject: deviceId,
+    p_subject: subjectOf(deviceId, userId),
     p_tool: tool,
     // The admin setting is the FREE allowance; a paid tier with a finite
     // allowance would use its own. Today only free is finite.
@@ -144,7 +165,7 @@ export async function consumeOperation({
 }
 
 /** Read today's usage without consuming anything. */
-export async function peekUsage(deviceId: string, tier: TierId): Promise<UsageVerdict> {
+export async function peekUsage(deviceId: string, userId: string | null, tier: TierId): Promise<UsageVerdict> {
   const client = adminClient();
   if (!client) return UNLIMITED;
 
@@ -161,7 +182,7 @@ export async function peekUsage(deviceId: string, tier: TierId): Promise<UsageVe
 
   const { data, error } = await client.rpc("peek_usage", {
     p_subject_type: "device",
-    p_subject: deviceId,
+    p_subject: subjectOf(deviceId, userId),
   });
 
   if (error) return UNLIMITED;

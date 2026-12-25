@@ -104,7 +104,7 @@ async function run({ files, options: values, report, signal }: RunContext): Prom
       // Serve the worker's copy of the library from our own origin. Left at
       // its default this would fetch from a public CDN — which would break the
       // "nothing leaves your device" promise and fail on a blocked connection.
-      libURL: "/vendor/browser-image-compression.js",
+      libURL: `${window.location.origin}/vendor/browser-image-compression.js`,
       alwaysKeepResolution: maxDimension === 0,
       signal,
     });

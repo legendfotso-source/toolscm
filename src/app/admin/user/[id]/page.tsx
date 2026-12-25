@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import { currentRole } from "@/lib/admin";
+import { currentRole, knownRole } from "@/lib/admin";
 import { userDetail } from "@/lib/admin-users";
 import { UserDetailView } from "@/components/admin/UserDetailView";
 
@@ -21,6 +21,8 @@ export default async function AdminUserPage({
   // here: somebody who is not an administrator learns nothing, including
   // whether this account exists.
   const role = await currentRole();
+  // An administrator whose twelve hours are up is sent to the screen that asks for the code.
+  if (role === "user" && (await knownRole()) !== "user") redirect("/admin");
   if (role === "user") notFound();
 
   const { id } = await params;

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminDashboard } from "@/components/AdminDashboard";
-import { currentRole, getAdminStats, getAudience, getMembers } from "@/lib/admin";
+import { AdminSecondFactor } from "@/components/AdminSecondFactor";
+import { secondFactor } from "@/lib/auth/second-factor";
+import { getAdminStats, getAudience, getMembers, knownRole } from "@/lib/admin";
 import { runHealthChecks } from "@/lib/health";
 import { AdminUnavailable } from "@/components/AdminUnavailable";
 import { HealthPanel } from "@/components/HealthPanel";
@@ -17,8 +19,12 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   // notFound() rather than a redirect or a 403: someone who is not an admin
   // learns nothing about whether this page exists.
-  const role = await currentRole();
+  const role = await knownRole();
   if (role === "user") notFound();
+
+  // The right account, but not yet the phone: nothing below is read.
+  const factor = await secondFactor();
+  if (factor !== "ok") return <AdminSecondFactor state={factor} />;
 
   const [stats, settings, audience, members, health] = await Promise.all([
     getAdminStats(),

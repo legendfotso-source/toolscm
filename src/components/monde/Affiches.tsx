@@ -53,7 +53,7 @@ export function Affiches({ etat, seuils }: { etat: React.RefObject<number>; seui
           src={`${dossier}/${portrait ? "tel" : "pc"}-${i}.webp`}
           alt=""
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-[68%_50%] transition-[opacity,scale] duration-[900ms] ease-out motion-reduce:transition-none max-md:object-center"
+          className={`absolute inset-0 h-full w-full object-cover ${portrait ? "object-[50%_15%]" : "object-[68%_50%]"} transition-[opacity,scale] duration-[900ms] ease-out motion-reduce:transition-none`}
           style={{ opacity: i === ici ? 1 : 0, scale: i === ici ? "1" : "1.05" }}
           onError={(e) => (e.currentTarget.hidden = true)}
         />

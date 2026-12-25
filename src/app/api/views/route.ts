@@ -1,7 +1,7 @@
 import { SITE_URL } from "@/lib/site";
 import { NextResponse } from "next/server";
 
-import { hit, requesterKey } from "@/lib/rate-limit";
+import { hitRequest } from "@/lib/rate-limit";
 import { z } from "zod";
 import { adminClient } from "@/lib/supabase/admin";
 import { dailyVisitorHash } from "@/lib/usage/server";
@@ -41,9 +41,9 @@ export async function POST(request: Request) {
   // Unauthenticated and it writes. tool_events inserts a new row per request
   // with no cap, so without this one loop fills a table nobody is watching.
   // The ceiling is far above any real visitor: four a second, sustained.
-  const verdict = await hit({
+  const verdict = await hitRequest({
     bucket: "views",
-    key: await requesterKey(request.headers),
+    headers: request.headers,
     max: 240,
     windowSeconds: 60,
   });

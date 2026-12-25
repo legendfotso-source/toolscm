@@ -4,6 +4,7 @@ import { adminClient } from "./supabase/admin";
 import { tierOf, type TierId } from "./payments/tiers";
 import { currentUser } from "./supabase/server-client";
 import { isOwnerEmail, type Role } from "./auth/owner";
+import { secondFactor } from "./auth/second-factor";
 
 /**
  * Is the caller an administrator?
@@ -32,6 +33,20 @@ export async function isAdmin(): Promise<boolean> {
  * admin is somebody the owner appoints and can un-appoint.
  */
 export async function currentRole(): Promise<Role> {
+  const role = await knownRole();
+  if (role === "user") return role;
+  // The right account is not enough: the phone has to be there too. Every admin page and route asks this function,
+  // so there is one place where the second factor can be forgotten, and it is here.
+  return (await secondFactor()) === "ok" ? role : "user";
+}
+
+/**
+ * Who this account is, whether or not the second factor has been given.
+ *
+ * Only for deciding what to SHOW: the way in to /admin, and the screen that
+ * asks for the code. Never for allowing anything.
+ */
+export async function knownRole(): Promise<Role> {
   const user = await currentUser();
   if (!user) return "user";
 

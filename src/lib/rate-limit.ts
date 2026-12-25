@@ -75,6 +75,24 @@ export async function hit(limit: Limit): Promise<Verdict> {
 }
 
 /**
+ * The same limit, for a request without an account.
+ *
+ * Counted twice: tightly against the address the caller claims, and ten times
+ * more loosely against the one it cannot choose. The first keeps two visitors
+ * behind the same front apart; the second stops a script that invents a new
+ * address for every request.
+ */
+export async function hitRequest(limit: Omit<Limit, "key"> & { headers: Headers }): Promise<Verdict> {
+  const { trustedFingerprint } = await import("./usage/server");
+  const { headers, ...rest } = limit;
+  const [claimed, trusted] = await Promise.all([
+    hit({ ...rest, key: await requesterKey(headers) }),
+    hit({ ...rest, bucket: `${rest.bucket}:trusted`, key: trustedFingerprint(headers), max: rest.max * 10 }),
+  ]);
+  return claimed.allowed ? { ...claimed, allowed: trusted.allowed } : claimed;
+}
+
+/**
  * Throw away hits older than a day.
  *
  * Called opportunistically rather than on a schedule — there is no cron on

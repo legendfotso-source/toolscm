@@ -1,3 +1,5 @@
+import { originOf } from "@/lib/ip";
+
 const SITE = "toolscm";
 
 /**
@@ -19,8 +21,10 @@ function autoriser(cle: string, max: number, ms: number) {
 }
 
 export async function POST(req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "inconnue";
-  if (!autoriser(ip, 6, 10 * 60_000)) return Response.json({ erreur: "trop de messages" }, { status: 429 });
+  const origin = originOf(req.headers);
+  const ip = origin.claimed ?? "inconnue";
+  // Serré sur l'adresse annoncée, plus large sur celle que personne ne peut inventer.
+  if (!autoriser(ip, 6, 10 * 60_000) || !autoriser(`sur:${origin.trusted ?? "?"}`, 40, 10 * 60_000)) return Response.json({ erreur: "trop de messages" }, { status: 429 });
   const c = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!c || typeof c.message !== "string" || c.message.trim().length < 4 || c.message.length > 2000) return Response.json({ erreur: "message invalide" }, { status: 400 });
   if (c.piege) return Response.json({ ok: true }); // robot : on fait semblant

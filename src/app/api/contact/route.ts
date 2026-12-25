@@ -4,6 +4,7 @@ import { z } from "zod";
 import { submitContact } from "@/lib/contact";
 import { looksLikeEmail } from "@/lib/email/address";
 import { networkFingerprint } from "@/lib/usage/server";
+import { hitRequest } from "@/lib/rate-limit";
 import { currentUser } from "@/lib/supabase/server-client";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +60,12 @@ export async function POST(request: Request) {
 
   if (!looksLikeEmail(input.email)) {
     return NextResponse.json({ error: "invalid_email" }, { status: 400 });
+  }
+
+  // Each message emails the owner. The per-sender limit inside submitContact is keyed on what the caller claims;
+  // this one also counts the address it cannot invent.
+  if (!(await hitRequest({ bucket: "contact", headers: request.headers, max: 6, windowSeconds: 3600 })).allowed) {
+    return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
   // Attached when the sender happens to be signed in, so the admin inbox can

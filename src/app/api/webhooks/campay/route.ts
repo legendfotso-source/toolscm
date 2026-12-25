@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { hit, requesterKey, sweepOldHits } from "@/lib/rate-limit";
+import { hitRequest, sweepOldHits } from "@/lib/rate-limit";
 import { settlePayment } from "@/lib/payments/core";
 import { verifyPayment } from "@/lib/payments/providers/campay";
 
@@ -35,9 +35,9 @@ export async function POST(request: Request) {
   // the CamPay quota and the function budget. The ceiling is generous enough
   // that a real burst of notifications passes and tight enough that a loop
   // does not.
-  const verdict = await hit({
+  const verdict = await hitRequest({
     bucket: "webhook:campay",
-    key: await requesterKey(request.headers),
+    headers: request.headers,
     max: 120,
     windowSeconds: 60,
   });

@@ -54,6 +54,7 @@ export async function POST(request: Request) {
 
   const verdict = await consumeOperation({
     deviceId: parsed.data.deviceId,
+    userId,
     tool: parsed.data.tool,
     headers: request.headers,
     tier,
@@ -80,8 +81,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "invalid_device" }, { status: 400 });
   }
 
-  const { tier, isPro, isAdmin } = await getEntitlement();
-  const verdict = await peekUsage(deviceId, tier);
+  const { tier, isPro, isAdmin, userId } = await getEntitlement();
+  const verdict = await peekUsage(deviceId, userId, tier);
   const settings = await getSettings();
 
   return NextResponse.json({
